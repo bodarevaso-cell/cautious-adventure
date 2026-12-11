@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інтерактивний тренажер: Колонтитули, нумерація та шаблони (7 клас)</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 50%, #eef2ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Плавні анімації появи */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.25s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* Стилізація міні-сторінки документа для Кейсу 1 */
+        .doc-page {
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Верхня панель навігації та прогресу -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Логотип та назва -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Інформатика · 7 клас</h1>
+                    <p class="text-xs text-slate-500">Колонтитули, нумерація та шаблони</p>
+                </div>
+            </div>
+
+            <!-- Бали та керування звуком -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl font-bold text-sm">
+                    <span>⭐</span>
+                    <span id="scoreDisplay">0</span>
+                    <span class="text-amber-600/80 font-medium text-xs">/ 13</span>
+                </div>
+
+                <button id="soundToggleBtn" onclick="toggleSound()" title="Увімкнути або вимкнути звук"
+                    class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer">
+                    <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <svg id="soundOffIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Загальна шкала прогресу -->
+        <div class="w-full bg-slate-100 h-1.5">
+            <div id="globalProgressBar" class="bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-500 h-1.5 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Головний контейнер -->
+    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Навігація між модулями -->
+        <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6" aria-label="Модулі тренажера">
+            <button onclick="switchModule(1)" id="tab-1" class="module-tab flex items-center justify-center sm:justify-start gap-2 p-3 rounded-2xl border-2 text-left transition-all cursor-pointer">
+                <span class="text-lg">🧭</span>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-75">Модуль 1</div>
+                    <div class="text-xs sm:text-sm font-semibold truncate">Навігатор</div>
+                </div>
+                <span id="badge-1" class="ml-auto hidden text-emerald-600 font-bold">✓</span>
+            </button>
+
+            <button onclick="switchModule(2)" id="tab-2" class="module-tab flex items-center justify-center sm:justify-start gap-2 p-3 rounded-2xl border-2 text-left transition-all cursor-pointer">
+                <span class="text-lg">📋</span>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-75">Модуль 2</div>
+                    <div class="text-xs sm:text-sm font-semibold truncate">Шаблони</div>
+                </div>
+                <span id="badge-2" class="ml-auto hidden text-emerald-600 font-bold">✓</span>
+            </button>
+
+            <button onclick="switchModule(3)" id="tab-3" class="module-tab flex items-center justify-center sm:justify-start gap-2 p-3 rounded-2xl border-2 text-left transition-all cursor-pointer">
+                <span class="text-lg">🛠</span>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-75">Модуль 3</div>
+                    <div class="text-xs sm:text-sm font-semibold truncate">Кейси</div>
+                </div>
+                <span id="badge-3" class="ml-auto hidden text-emerald-600 font-bold">✓</span>
+            </button>
+
+            <button onclick="switchModule(4)" id="tab-4" class="module-tab flex items-center justify-center sm:justify-start gap-2 p-3 rounded-2xl border-2 text-left transition-all cursor-pointer">
+                <span class="text-lg">🔍</span>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-75">Модуль 4</div>
+                    <div class="text-xs sm:text-sm font-semibold truncate">Помилки</div>
+                </div>
+                <span id="badge-4" class="ml-auto hidden text-emerald-600 font-bold">✓</span>
+            </button>
+
+            <button onclick="switchModule(5)" id="tab-5" class="col-span-2 sm:col-span-1 module-tab flex items-center justify-center sm:justify-start gap-2 p-3 rounded-2xl border-2 text-left transition-all cursor-pointer">
+                <span class="text-lg">🏆</span>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-75">Фінал</div>
+                    <div class="text-xs sm:text-sm font-semibold truncate">Підсумок</div>
+                </div>
+            </button>
+        </nav>
+
+        <!-- Сповіщення (замість alert) -->
+        <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 animate-fade-in">
+            <span id="toastIcon">💡</span>
+            <span id="toastMsg">Повідомлення</span>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- МОДУЛЬ 1: Експрес-тренажер «Навігатор по панелі інструментів» -->
+        <!-- ========================================================= -->
+        <section id="module-1" class="module-section animate-fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wide mb-2">Модуль 1 · 4 завдання</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🧭 Експрес-тренажер «Навігатор по панелі інструментів»</h2>
+                        <p class="text-sm text-slate-600 mt-1">Обери правильні кроки та елементи керування текстового процесора.</p>
+                    </div>
+                    <div class="text-sm font-semibold text-indigo-600 bg-indigo-50 px-3.5 py-2 rounded-xl">
+                        Виконано: <span id="m1Count">0</span> / 4
+                    </div>
+                </div>
+
+                <!-- Контейнер для запитань Модуля 1 -->
+                <div id="m1Container" class="space-y-6"></div>
+
+                <!-- Кнопка переходу далі -->
+                <div class="mt-8 flex justify-end">
+                    <button onclick="switchModule(2)" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer">
+                        <span>Перейти до Модуля 2</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- МОДУЛЬ 2: Практичний тренажер «Конструктор шаблонів» -->
+        <!-- ========================================================= -->
+        <section id="module-2" class="module-section hidden animate-fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wide mb-2">Модуль 2 · 4 ситуації</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">📋 Практичний тренажер «Конструктор шаблонів»</h2>
+                        <p class="text-sm text-slate-600 mt-1">Для кожної життєвої ситуації добери <strong>відповідний шаблон</strong> та його <strong>основні елементи</strong>, після чого натисни «Перевірити».</p>
+                    </div>
+                    <div class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3.5 py-2 rounded-xl">
+                        Зібрано: <span id="m2Count">0</span> / 4
+                    </div>
+                </div>
+
+                <!-- Контейнер для карток конструктора -->
+                <div id="m2Container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+                <div class="mt-8 flex flex-wrap justify-between gap-3">
+                    <button onclick="switchModule(1)" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-2xl transition-all cursor-pointer">
+                        <span>← Модуль 1</span>
+                    </button>
+                    <button onclick="switchModule(3)" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer">
+                        <span>Перейти до Модуля 3</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- МОДУЛЬ 3: Ситуаційні практичні кейси -->
+        <!-- ========================================================= -->
+        <section id="module-3" class="module-section hidden animate-fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wide mb-2">Модуль 3 · 2 практичні кейси</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🛠 Ситуаційні практичні кейси</h2>
+                        <p class="text-sm text-slate-600 mt-1">Допоможи семикласникам Олені та Максиму виконати завдання у текстовому процесорі.</p>
+                    </div>
+                    <div class="text-sm font-semibold text-amber-800 bg-amber-50 px-3.5 py-2 rounded-xl">
+                        Розв'язано: <span id="m3Count">0</span> / 2
+                    </div>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- КЕЙС 1 -->
+                    <div id="case1Card" class="rounded-3xl border-2 border-slate-200 bg-slate-50/70 p-5 sm:p-6 transition-all">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="w-9 h-9 rounded-xl bg-blue-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Кейс 1: «Титульна сторінка реферату»</h3>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    <strong>Умова:</strong> Олена створює реферат. На 2-й та наступних сторінках має бути верхній колонтитул із назвою реферату, але на першій (титульній) сторінці колонтитул відображатися не повинен.
+                                </p>
+                                <p class="text-sm text-indigo-700 font-semibold mt-1">
+                                    Завдання: Увімкни потрібний параметр на панелі налаштувань колонтитула та перевір попередній перегляд сторінок!
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Імітація панелі Word "Параметри колонтитулів" -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                                Вкладка «Колонтитули» → Група «Параметри»
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-blue-50/50 cursor-pointer transition-colors">
+                                    <input type="checkbox" id="optFirstPage" onchange="updateCase1Preview()" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                    <span class="text-sm font-medium text-slate-800">Окремий колонтитул для першої сторінки</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-blue-50/50 cursor-pointer transition-colors">
+                                    <input type="checkbox" id="optOddEven" onchange="updateCase1Preview()" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                    <span class="text-sm font-medium text-slate-800">Різні для парних і непарних сторінок</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-blue-50/50 cursor-pointer transition-colors">
+                                    <input type="checkbox" id="optShowText" checked onchange="updateCase1Preview()" class="w-5 h-5 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                    <span class="text-sm font-medium text-slate-800">Показати текст документа</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Живий попередній перегляд двох сторінок -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                            <!-- Сторінка 1 (Титульна) -->
+                            <div class="doc-page bg-white rounded-xl border border-slate-200 p-4 h-52 flex flex-col justify-between relative overflow-hidden">
+                                <div id="previewHeader1" class="border-b border-dashed border-blue-300 pb-1.5 text-[11px] text-blue-600 font-medium flex justify-between transition-opacity duration-300">
+                                    <span>Реферат: «Історія комп'ютерів»</span>
+                                    <span class="text-slate-400">Колонтитул</span>
+                                </div>
+                                <div id="previewBody1" class="text-center my-auto transition-opacity duration-300">
+                                    <div class="text-[10px] uppercase tracking-widest text-slate-400">Міністерство освіти і науки</div>
+                                    <div class="text-base font-extrabold text-slate-800 mt-1">РЕФЕРАТ</div>
+                                    <div class="text-xs text-slate-600 mt-0.5">«Історія комп'ютерів»</div>
+                                    <div class="text-[10px] text-slate-400 mt-3">Виконала: учениця 7 класу Олена</div>
+                                </div>
+                                <div class="text-center text-[10px] text-slate-400 pt-1 border-t border-slate-100">Сторінка 1 (Титульна)</div>
+                            </div>
+
+                            <!-- Сторінка 2 (Основний текст) -->
+                            <div class="doc-page bg-white rounded-xl border border-slate-200 p-4 h-52 flex flex-col justify-between relative overflow-hidden">
+                                <div id="previewHeader2" class="border-b border-dashed border-blue-300 pb-1.5 text-[11px] text-blue-600 font-medium flex justify-between transition-opacity duration-300">
+                                    <span>Реферат: «Історія комп'ютерів»</span>
+                                    <span class="text-slate-400">Колонтитул</span>
+                                </div>
+                                <div id="previewBody2" class="space-y-2 my-auto transition-opacity duration-300">
+                                    <div class="text-xs font-bold text-slate-700">1. Перші обчислювальні машини</div>
+                                    <div class="h-2 bg-slate-200 rounded w-full"></div>
+                                    <div class="h-2 bg-slate-200 rounded w-11/12"></div>
+                                    <div class="h-2 bg-slate-200 rounded w-4/5"></div>
+                                    <div class="h-2 bg-slate-200 rounded w-full"></div>
+                                </div>
+                                <div class="text-center text-[10px] text-slate-400 pt-1 border-t border-slate-100">Сторінка 2</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div id="case1Feedback" class="text-sm font-medium hidden"></div>
+                            <button id="case1Btn" onclick="checkCase1()" class="ml-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow transition-all cursor-pointer">
+                                Перевірити налаштування
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- КЕЙС 2 -->
+                    <div id="case2Card" class="rounded-3xl border-2 border-slate-200 bg-slate-50/70 p-5 sm:p-6 transition-all">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Кейс 2: «Експорт підготовленого буклету»</h3>
+                                <p class="text-sm text-slate-600 mt-1">
+                                    <strong>Умова:</strong> Максим створив буклет за допомогою шаблону Word. Йому потрібно відправити файл на друк так, щоб шрифти та елементи форматування збереглися на будь-якому пристрої.
+                                </p>
+                                <p class="text-sm text-amber-800 font-semibold mt-1">
+                                    Завдання: Склади правильну послідовність дій для збереження документа! Натискай на кроки по черзі.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Зона зібраного алгоритму -->
+                        <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-4 mb-4 min-h-[76px]">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Твоя послідовність дій:</div>
+                            <div id="case2Sequence" class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm text-slate-400 italic">Натисни на перший крок нижче...</span>
+                            </div>
+                        </div>
+
+                        <!-- Доступні кроки (перемішані) -->
+                        <div class="mb-5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Доступні команди:</div>
+                            <div id="case2Bank" class="flex flex-wrap gap-2.5"></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div id="case2Feedback" class="text-sm font-medium hidden"></div>
+                            <div class="flex items-center gap-2 ml-auto">
+                                <button id="case2ResetBtn" onclick="resetCase2()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition-all cursor-pointer">
+                                    Скинути
+                                </button>
+                                <button id="case2CheckBtn" onclick="checkCase2()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-5 py-2.5 rounded-xl shadow transition-all cursor-pointer">
+                                    Перевірити алгоритм
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-wrap justify-between gap-3">
+                    <button onclick="switchModule(2)" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-2xl transition-all cursor-pointer">
+                        <span>← Модуль 2</span>
+                    </button>
+                    <button onclick="switchModule(4)" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-semibold px-6 py-3 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer">
+                        <span>Перейти до Модуля 4</span>
+                        <span>➔</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- МОДУЛЬ 4: Інтерактивна гра «Знайди помилку» -->
+        <!-- ========================================================= -->
+        <section id="module-4" class="module-section hidden animate-fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wide mb-2">Модуль 4 · 3 твердження</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">🔍 Інтерактивна гра «Знайди та виправ помилку»</h2>
+                        <p class="text-sm text-slate-600 mt-1">У кожному з наведених тверджень прихована груба помилка. Обери правильне спростування, щоб «полагодити» правило!</p>
+                    </div>
+                    <div class="text-sm font-semibold text-rose-700 bg-rose-50 px-3.5 py-2 rounded-xl">
+                        Виправлено: <span id="m4Count">0</span> / 3
+                    </div>
+                </div>
+
+                <!-- Контейнер для карток помилок -->
+                <div id="m4Container" class="space-y-6"></div>
+
+                <div class="mt-8 flex flex-wrap justify-between gap-3">
+                    <button onclick="switchModule(3)" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-3 rounded-2xl transition-all cursor-pointer">
+                        <span>← Модуль 3</span>
+                    </button>
+                    <button onclick="switchModule(5)" class="inline-flex items-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-3 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer">
+                        <span>Переглянути результати 🏆</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ФІНАЛЬНИЙ ЕКРАН: Підсумок та сертифікат -->
+        <!-- ========================================================= -->
+        <section id="module-5" class="module-section hidden animate-fade-in">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-10 text-center">
+                <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 text-white text-4xl flex items-center justify-center shadow-lg mb-4">
+                    🏆
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Твої результати тренажера</h2>
+                <p id="finalSubtitle" class="text-slate-600 mt-2 max-w-xl mx-auto">Перевір свій прогрес за всіма чотирма навчальними модулями.</p>
+
+                <!-- Картка балів -->
+                <div class="max-w-md mx-auto my-6 bg-slate-50 rounded-2xl border border-slate-200 p-5">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Загальний результат</div>
+                    <div class="text-4xl font-black text-indigo-600 mt-1">
+                        <span id="finalScore">0</span> <span class="text-xl text-slate-400 font-bold">/ 13 балів</span>
+                    </div>
+                    <div id="finalRank" class="inline-block mt-3 px-4 py-1.5 rounded-full bg-indigo-100 text-indigo-800 text-sm font-bold">
+                        Початківець верстки
+                    </div>
+                </div>
+
+                <!-- Деталізація по модулях -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mb-8 text-left">
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                        <div class="text-xs font-bold text-indigo-600">Модуль 1</div>
+                        <div class="text-sm font-semibold text-slate-800 mt-0.5">Навігатор</div>
+                        <div id="resM1" class="text-lg font-extrabold text-indigo-700 mt-1">0 / 4</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                        <div class="text-xs font-bold text-emerald-600">Модуль 2</div>
+                        <div class="text-sm font-semibold text-slate-800 mt-0.5">Шаблони</div>
+                        <div id="resM2" class="text-lg font-extrabold text-emerald-700 mt-1">0 / 4</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-100">
+                        <div class="text-xs font-bold text-amber-600">Модуль 3</div>
+                        <div class="text-sm font-semibold text-slate-800 mt-0.5">Кейси</div>
+                        <div id="resM3" class="text-lg font-extrabold text-amber-700 mt-1">0 / 2</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-100">
+                        <div class="text-xs font-bold text-rose-600">Модуль 4</div>
+                        <div class="text-sm font-semibold text-slate-800 mt-0.5">Помилки</div>
+                        <div id="resM4" class="text-lg font-extrabold text-rose-700 mt-1">0 / 3</div>
+                    </div>
+                </div>
+
+                <!-- Генератор іменного сертифіката -->
+                <div class="max-w-lg mx-auto bg-gradient-to-br from-indigo-50 via-white to-blue-50 border-2 border-indigo-200 rounded-3xl p-6 mb-8 shadow-sm">
+                    <div class="text-xs font-bold uppercase tracking-widest text-indigo-500 mb-2">Електронний диплом учня</div>
+                    <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                        <input id="studentNameInput" type="text" placeholder="Введи своє ім'я та прізвище..."
+                            class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            oninput="updateCertificateName()">
+                    </div>
+                    <div id="certificatePreview" class="bg-white rounded-2xl border border-indigo-100 p-5 shadow-inner">
+                        <div class="text-xs text-slate-400 uppercase tracking-widest">Сертифікат проходження</div>
+                        <div id="certName" class="text-xl font-extrabold text-indigo-900 my-2">Учень / Учениця 7 класу</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            успішно опрацював(ла) інтерактивний тренажер з інформатики за темою<br>
+                            <strong>«Колонтитули та нумерація сторінок. Шаблони документів»</strong>
+                        </p>
+                        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span>Результат: <strong id="certScoreText" class="text-indigo-700">0 / 13</strong></span>
+                            <span id="certDate"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="restartAll()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-6 py-3 rounded-2xl shadow transition-all cursor-pointer">
+                        🔄 Пройти тренажер ще раз
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- ЛОГІКА ЗАСТОСУНКУ (JavaScript) -->
+    <!-- ========================================================= -->
+    <script>
+        /* =========================================================
+           1. ЗВУКОВІ ЕФЕКТИ (Web Audio API без зовнішніх файлів)
+           ========================================================= */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, type = 'sine', delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {
+                // Ігноруємо помилки аудіо, якщо браузер блокує автозапуск
+            }
+        }
+
+        function playSuccessSound() {
+            playTone(523.25, 0.14, 'triangle', 0);
+            playTone(659.25, 0.18, 'triangle', 0.1);
+            playTone(783.99, 0.25, 'triangle', 0.2);
+        }
+
+        function playErrorSound() {
+            playTone(240, 0.18, 'sawtooth', 0);
+            playTone(190, 0.22, 'sawtooth', 0.14);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+            showToast(soundEnabled ? 'Звукові ефекти увімкнено' : 'Звукові ефекти вимкнено', soundEnabled ? '🔊' : '🔇');
+        }
+
+        /* =========================================================
+           2. СПОВІЩЕННЯ (TOAST)
+           ========================================================= */
+        let toastTimer = null;
+        function showToast(message, icon = '💡') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMsg').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        /* =========================================================
+           3. НАВЧАЛЬНІ ДАНІ ВСІХ 4 МОДУЛІВ
+           ========================================================= */
+
+        // Дані Модуля 1: Навігатор по панелі інструментів
+        const module1Data = [
+            {
+                id: 1,
+                question: 'У якій вкладці текстового процесора знаходяться інструменти для створення колонтитулів та нумерації сторінок?',
+                options: ['А) Основне', 'Б) Вставлення', 'В) Малювання', 'Г) Конструктор'],
+                correctIndex: 1,
+                explanation: 'Усі додаткові об’єкти документа — колонтитули, номери сторінок, таблиці та рисунки — додаються через вкладку «Вставлення».'
+            },
+            {
+                id: 2,
+                question: 'Яку інформацію найчастіше розміщують у верхньому або нижньому колонтитулі?',
+                options: [
+                    'А) Основний текст статті',
+                    'Б) Таблиці з даними та графіки',
+                    'В) Номер сторінки, назву документа, дату створення, автора чи логотип'
+                ],
+                correctIndex: 2,
+                explanation: 'Колонтитули призначені для службової інформації, яка повторюється на сторінках: номери, назва роботи, автор, дата або емблема.'
+            },
+            {
+                id: 3,
+                question: 'Як швидко увійти в режим редагування вже існуючого колонтитула?',
+                options: [
+                    'А) Зробити подвійний клік у верхній або нижній частині сторінки',
+                    'Б) Натиснути клавішу Enter',
+                    'В) Виділити весь текст кнопками Ctrl + A'
+                ],
+                correctIndex: 0,
+                explanation: 'Подвійний клік мишею у верхньому чи нижньому полі аркуша миттєво відкриває область колонтитула для редагування.'
+            },
+            {
+                id: 4,
+                question: 'Що відбудеться з нумерацією, якщо вставити нову сторінку всередину документа?',
+                options: [
+                    'А) Номери сторінок зіб’ються і їх треба переписати вручну',
+                    'Б) Програма автоматично перерахує та оновить номери сторінок'
+                ],
+                correctIndex: 1,
+                explanation: 'Автоматична нумерація є динамічною: під час додавання або видалення сторінок текстовий процесор сам оновлює всі номери.'
+            }
+        ];
+
+        // Дані Модуля 2: Конструктор шаблонів
+        const templateNames = ['Резюме', 'Буклет', 'Афіша (плакат)', 'Портфоліо'];
+        const templateElements = [
+            'Контактні дані, навички, освіта, досвід.',
+            'Колонки тексту, яскраві заголовки, ілюстрації.',
+            'Великий заголовок, дата, час, місце проведення.',
+            'Титульний лист, розділи, фото робіт, описи.'
+        ];
+
+        const module2Data = [
+            {
+                id: 1,
+                icon: '👤',
+                situation: 'Оформлення власного життєпису для вступу до гуртка чи клубу',
+                correctTemplate: 'Резюме',
+                correctElements: 'Контактні дані, навички, освіта, досвід.'
+            },
+            {
+                id: 2,
+                icon: '📖',
+                situation: 'Створення трискладної інформаційної пам’ятки про правила безпеки',
+                correctTemplate: 'Буклет',
+                correctElements: 'Колонки тексту, яскраві заголовки, ілюстрації.'
+            },
+            {
+                id: 3,
+                icon: '🎭',
+                situation: 'Підготовка яскравого анонсу шкільного концерту або змагань',
+                correctTemplate: 'Афіша (плакат)',
+                correctElements: 'Великий заголовок, дата, час, місце проведення.'
+            },
+            {
+                id: 4,
+                icon: '🎨',
+                situation: 'Впорядкування кращих власних робіт, малюнків та грамот',
+                correctTemplate: 'Портфоліо',
+                correctElements: 'Титульний лист, розділи, фото робіт, описи.'
+            }
+        ];
+
+        // Дані Модуля 3 (Кейс 2): Правильна послідовність кроків експорту PDF
+        const case2CorrectOrder = [
+            'Файл',
+            'Зберегти як (або Експорт)',
+            'Обрати папку',
+            'Вказати тип файлу PDF',
+            'Натиснути «Зберегти»'
+        ];
+
+        // Дані Модуля 4: Гра «Знайди помилку»
+        const module4Data = [
+            {
+                id: 1,
+                wrongStatement: '«Поля сторінки — це текст, який друкується у самому центрі аркуша.»',
+                options: [
+                    'Поля сторінки — це вільні від основного тексту ділянки вздовж країв аркуша (верхнє, нижнє, ліве, праве).',
+                    'Поля сторінки — це декоративна рамка, яка обов’язково додається на кожен аркуш.',
+                    'Поля сторінки — це список усіх заголовків, розташований у кінці документа.'
+                ],
+                correctIndex: 0
+            },
+            {
+                id: 2,
+                wrongStatement: '«Шаблон документа — це порожній білий аркуш без жодного форматування.»',
+                options: [
+                    'Шаблон документа — це програма для перевірки орфографії в тексті.',
+                    'Шаблон документа — це готовий зразок із заздалегідь налаштованою структурою, форматуванням та вставленими елементами.',
+                    'Шаблон документа — це файл, який неможливо редагувати або зберігати.'
+                ],
+                correctIndex: 1
+            },
+            {
+                id: 3,
+                wrongStatement: '«Номери сторінок можна розміщувати лише в нижньому правому кутку.»',
+                options: [
+                    'Номери сторінок можна ставити виключно по центру вгорі аркуша.',
+                    'Номери сторінок взагалі не можна змінювати після створення документа.',
+                    'Номер сторінки можна розмістити вгорі, внизу, на лівому чи правому полях з різним вирівнюванням.'
+                ],
+                correctIndex: 2
+            }
+        ];
+
+        /* =========================================================
+           4. СТАН ПРОХОДЖЕННЯ
+           ========================================================= */
+        let state = {
+            currentModule: 1,
+            m1Solved: {}, // { questionId: true }
+            m2Solved: {}, // { itemId: true }
+            case1Solved: false,
+            case2Solved: false,
+            case2UserOrder: [],
+            m4Solved: {}  // { itemId: true }
+        };
+
+        /* =========================================================
+           5. ІНІЦІАЛІЗАЦІЯ ТА ПЕРЕМИКАННЯ МОДУЛІВ
+           ========================================================= */
+        function switchModule(num) {
+            state.currentModule = num;
+
+            // Ховаємо всі секції, показуємо обрану
+            document.querySelectorAll('.module-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSection = document.getElementById(`module-${num}`);
+            activeSection.classList.remove('hidden');
+
+            // Стилізація вкладок
+            document.querySelectorAll('.module-tab').forEach((tab, idx) => {
+                const tabNum = idx + 1;
+                if (tabNum === num) {
+                    tab.className = 'module-tab flex items-center justify-center sm:justify-start gap-2 p-3 rounded-2xl border-2 text-left transition-all cursor-pointer bg-indigo-600 border-indigo-600 text-white shadow-md';
+                    if (tabNum === 5) tab.classList.add('col-span-2', 'sm:col-span-1');
+                } else {
+                    tab.className = 'module-tab flex items-center justify-center sm:justify-start gap-2 p-3 rounded-2xl border-2 text-left transition-all cursor-pointer bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
+                    if (tabNum === 5) tab.classList.add('col-span-2', 'sm:col-span-1');
+                }
+            });
+
+            if (num === 5) {
+                renderFinalSummary();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateGlobalProgress() {
+            const s1 = Object.keys(state.m1Solved).length;
+            const s2 = Object.keys(state.m2Solved).length;
+            const s3 = (state.case1Solved ? 1 : 0) + (state.case2Solved ? 1 : 0);
+            const s4 = Object.keys(state.m4Solved).length;
+            const total = s1 + s2 + s3 + s4;
+
+            // Оновлюємо лічильники
+            document.getElementById('scoreDisplay').textContent = total;
+            document.getElementById('m1Count').textContent = s1;
+            document.getElementById('m2Count').textContent = s2;
+            document.getElementById('m3Count').textContent = s3;
+            document.getElementById('m4Count').textContent = s4;
+
+            // Галочки на вкладках
+            document.getElementById('badge-1').classList.toggle('hidden', s1 < 4);
+            document.getElementById('badge-2').classList.toggle('hidden', s2 < 4);
+            document.getElementById('badge-3').classList.toggle('hidden', s3 < 2);
+            document.getElementById('badge-4').classList.toggle('hidden', s4 < 3);
+
+            // Прогрес-бар
+            const percent = Math.round((total / 13) * 100);
+            document.getElementById('globalProgressBar').style.width = `${percent}%`;
+        }
+
+        /* =========================================================
+           6. РЕНДЕРИНГ І ЛОГІКА МОДУЛЯ 1
+           ========================================================= */
+        function renderModule1() {
+            const container = document.getElementById('m1Container');
+            container.innerHTML = '';
+
+            module1Data.forEach((q, qIdx) => {
+                const isSolved = !!state.m1Solved[q.id];
+                const card = document.createElement('div');
+                card.id = `m1-card-${q.id}`;
+                card.className = `rounded-2xl border-2 p-5 transition-all ${isSolved ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'}`;
+
+                let optionsHtml = q.options.map((opt, optIdx) => {
+                    let btnClass = 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-slate-800';
+                    if (isSolved) {
+                        if (optIdx === q.correctIndex) {
+                            btnClass = 'bg-emerald-600 border-emerald-600 text-white font-semibold shadow-sm';
+                        } else {
+                            btnClass = 'bg-white/60 border-slate-200 text-slate-400 opacity-70';
+                        }
+                    }
+                    return `
+                        <button onclick="answerModule1(${q.id}, ${optIdx}, this)" ${isSolved ? 'disabled' : ''}
+                            class="w-full text-left px-4 py-3 rounded-xl border-2 text-sm sm:text-base transition-all cursor-pointer disabled:cursor-default ${btnClass}">
+                            ${opt}
+                        </button>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="w-8 h-8 rounded-xl ${isSolved ? 'bg-emerald-600 text-white' : 'bg-indigo-100 text-indigo-700'} font-bold text-sm flex items-center justify-center shrink-0">
+                            ${isSolved ? '✓' : qIdx + 1}
+                        </span>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">${q.question}</h3>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2.5 pl-0 sm:pl-11">
+                        ${optionsHtml}
+                    </div>
+                    <div id="m1-fb-${q.id}" class="mt-3 pl-0 sm:pl-11 text-sm ${isSolved ? '' : 'hidden'}">
+                        <div class="p-3 rounded-xl bg-emerald-100/80 text-emerald-900 border border-emerald-200">
+                            <strong>Чудово!</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function answerModule1(qId, optIdx, btnEl) {
+            if (state.m1Solved[qId]) return;
+            const q = module1Data.find(item => item.id === qId);
+            if (!q) return;
+
+            if (optIdx === q.correctIndex) {
+                state.m1Solved[qId] = true;
+                playSuccessSound();
+                renderModule1();
+                updateGlobalProgress();
+                showToast('Правильна відповідь! +1 бал', '✅');
+            } else {
+                playErrorSound();
+                btnEl.classList.add('animate-shake', 'border-rose-400', 'bg-rose-50', 'text-rose-800');
+                setTimeout(() => {
+                    btnEl.classList.remove('animate-shake');
+                }, 400);
+                showToast('Спробуй ще раз! Подумай, де це розташовано в меню Word.', '🤔');
+            }
+        }
+
+        /* =========================================================
+           7. РЕНДЕРИНГ І ЛОГІКА МОДУЛЯ 2 (Конструктор шаблонів)
+           ========================================================= */
+        function renderModule2() {
+            const container = document.getElementById('m2Container');
+            container.innerHTML = '';
+
+            // Перемішуємо варіанти елементів у фіксованому, але не прямому порядку
+            const shuffledTemplates = ['Буклет', 'Портфоліо', 'Резюме', 'Афіша (плакат)'];
+            const shuffledElements = [
+                'Великий заголовок, дата, час, місце проведення.',
+                'Контактні дані, навички, освіта, досвід.',
+                'Титульний лист, розділи, фото робіт, описи.',
+                'Колонки тексту, яскраві заголовки, ілюстрації.'
+            ];
+
+            module2Data.forEach(item => {
+                const isSolved = !!state.m2Solved[item.id];
+                const card = document.createElement('div');
+                card.id = `m2-card-${item.id}`;
+                card.className = `rounded-2xl border-2 p-5 flex flex-col justify-between transition-all ${isSolved ? 'border-emerald-400 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/60'}`;
+
+                const templateOptions = shuffledTemplates.map(t =>
+                    `<option value="${t}" ${isSolved && t === item.correctTemplate ? 'selected' : ''}>${t}</option>`
+                ).join('');
+
+                const elementOptions = shuffledElements.map(el =>
+                    `<option value="${el}" ${isSolved && el === item.correctElements ? 'selected' : ''}>${el}</option>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start gap-3 mb-4">
+                            <div class="w-11 h-11 rounded-2xl bg-white border border-slate-200 shadow-sm text-2xl flex items-center justify-center shrink-0">
+                                ${item.icon}
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ситуація ${item.id}</div>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug mt-0.5">${item.situation}</h3>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">1. Відповідний шаблон:</label>
+                                <select id="m2-tpl-${item.id}" ${isSolved ? 'disabled' : ''}
+                                    class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-emerald-100/60 disabled:text-emerald-900">
+                                    <option value="">— Обери шаблон —</option>
+                                    ${templateOptions}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">2. Основні елементи шаблону:</label>
+                                <select id="m2-el-${item.id}" ${isSolved ? 'disabled' : ''}
+                                    class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-emerald-100/60 disabled:text-emerald-900">
+                                    <option value="">— Обери елементи —</option>
+                                    ${elementOptions}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                        <div id="m2-fb-${item.id}" class="text-xs font-semibold ${isSolved ? 'text-emerald-700' : 'text-slate-400'}">
+                            ${isSolved ? '✅ Шаблон зібрано правильно!' : 'Обери обидва поля'}
+                        </div>
+                        ${isSolved ? '' : `
+                            <button onclick="checkModule2(${item.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-all cursor-pointer shrink-0">
+                                Перевірити
+                            </button>
+                        `}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkModule2(itemId) {
+            const item = module2Data.find(i => i.id === itemId);
+            const tplVal = document.getElementById(`m2-tpl-${itemId}`).value;
+            const elVal = document.getElementById(`m2-el-${itemId}`).value;
+            const fb = document.getElementById(`m2-fb-${itemId}`);
+            const card = document.getElementById(`m2-card-${itemId}`);
+
+            if (!tplVal || !elVal) {
+                playErrorSound();
+                fb.textContent = '⚠️ Спочатку обери і шаблон, і його елементи!';
+                fb.className = 'text-xs font-semibold text-amber-600';
+                return;
+            }
+
+            if (tplVal === item.correctTemplate && elVal === item.correctElements) {
+                state.m2Solved[itemId] = true;
+                playSuccessSound();
+                renderModule2();
+                updateGlobalProgress();
+                showToast(`Чудово! Шаблон «${item.correctTemplate}» зібрано правильно! +1 бал`, '📋');
+            } else {
+                playErrorSound();
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 380);
+
+                if (tplVal !== item.correctTemplate && elVal !== item.correctElements) {
+                    fb.textContent = '❌ Обидва поля потребують виправлення.';
+                } else if (tplVal !== item.correctTemplate) {
+                    fb.textContent = '❌ Елементи правильні, але тип шаблону інший!';
+                } else {
+                    fb.textContent = '❌ Шаблон правильний, але добери до нього відповідні елементи!';
+                }
+                fb.className = 'text-xs font-semibold text-rose-600';
+            }
+        }
+
+        /* =========================================================
+           8. ЛОГІКА МОДУЛЯ 3 (КЕЙС 1 та КЕЙС 2)
+           ========================================================= */
+        function updateCase1Preview() {
+            const firstPageDiff = document.getElementById('optFirstPage').checked;
+            const oddEvenDiff = document.getElementById('optOddEven').checked;
+            const showText = document.getElementById('optShowText').checked;
+
+            const h1 = document.getElementById('previewHeader1');
+            const h2 = document.getElementById('previewHeader2');
+            const b1 = document.getElementById('previewBody1');
+            const b2 = document.getElementById('previewBody2');
+
+            // Відображення тексту документа
+            b1.style.opacity = showText ? '1' : '0.12';
+            b2.style.opacity = showText ? '1' : '0.12';
+
+            // Колонтитул 1-ї сторінки ховається, якщо увімкнено "Окремий колонтитул для першої сторінки"
+            h1.style.opacity = firstPageDiff ? '0' : '1';
+
+            // Якщо увімкнено "Різні для парних і непарних", на 2-й сторінці змінюємо вирівнювання для наочності
+            if (oddEvenDiff) {
+                h2.innerHTML = `<span class="text-slate-400">Парна сторінка</span><span>Реферат: «Історія комп'ютерів»</span>`;
+            } else {
+                h2.innerHTML = `<span>Реферат: «Історія комп'ютерів»</span><span class="text-slate-400">Колонтитул</span>`;
+            }
+        }
+
+        function checkCase1() {
+            const firstPageDiff = document.getElementById('optFirstPage').checked;
+            const oddEvenDiff = document.getElementById('optOddEven').checked;
+            const fb = document.getElementById('case1Feedback');
+            const card = document.getElementById('case1Card');
+
+            fb.classList.remove('hidden');
+
+            if (firstPageDiff && !oddEvenDiff) {
+                if (!state.case1Solved) {
+                    state.case1Solved = true;
+                    updateGlobalProgress();
+                }
+                playSuccessSound();
+                card.classList.remove('border-slate-200', 'bg-slate-50/70');
+                card.classList.add('border-emerald-400', 'bg-emerald-50/50');
+                fb.className = 'text-sm font-semibold text-emerald-700';
+                fb.innerHTML = '✅ Правильно! Параметр <strong>«Окремий колонтитул для першої сторінки»</strong> приховує колонтитул на титульному аркуші, залишаючи його на інших сторінках.';
+                document.getElementById('case1Btn').textContent = 'Кейс розв’язано ✓';
+                document.getElementById('case1Btn').disabled = true;
+                document.getElementById('case1Btn').className = 'ml-auto bg-emerald-600 text-white font-semibold px-5 py-2.5 rounded-xl opacity-90 cursor-default';
+                showToast('Кейс 1 успішно виконано! +1 бал', '🎉');
+            } else if (firstPageDiff && oddEvenDiff) {
+                playErrorSound();
+                fb.className = 'text-sm font-semibold text-amber-700';
+                fb.textContent = '⚠️ Ти правильно увімкнув(ла) параметр для першої сторінки, але «Різні для парних і непарних» тут зайвий. Вимкни його!';
+            } else {
+                playErrorSound();
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 380);
+                fb.className = 'text-sm font-semibold text-rose-600';
+                fb.textContent = '❌ Поглянь на попередній перегляд: колонтитул досі видно на титульній сторінці. Спробуй увімкнути потрібний прапорець!';
+            }
+        }
+
+        // Кейс 2: Конструктор алгоритму
+        const shuffledCase2Steps = [
+            'Вказати тип файлу PDF',
+            'Файл',
+            'Натиснути «Зберегти»',
+            'Обрати папку',
+            'Зберегти як (або Експорт)'
+        ];
+
+        function renderCase2() {
+            const seqEl = document.getElementById('case2Sequence');
+            const bankEl = document.getElementById('case2Bank');
+
+            // Відображаємо зібрану послідовність
+            if (state.case2UserOrder.length === 0) {
+                seqEl.innerHTML = '<span class="text-sm text-slate-400 italic">Натисни на перший крок нижче...</span>';
+            } else {
+                seqEl.innerHTML = state.case2UserOrder.map((step, idx) => `
+                    <div class="flex items-center gap-1.5 animate-pop">
+                        <button onclick="removeCase2Step(${idx})" ${state.case2Solved ? 'disabled' : ''}
+                            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${state.case2Solved ? 'bg-emerald-600 text-white cursor-default' : 'bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer'}"
+                            title="${state.case2Solved ? '' : 'Натисни, щоб прибрати крок'}">
+                            ${idx + 1}. ${step}
+                        </button>
+                        ${idx < state.case2UserOrder.length - 1 ? '<span class="text-slate-400 font-bold">➔</span>' : ''}
+                    </div>
+                `).join('');
+            }
+
+            // Відображаємо доступні кроки
+            bankEl.innerHTML = shuffledCase2Steps.map(step => {
+                const isUsed = state.case2UserOrder.includes(step);
+                return `
+                    <button onclick="addCase2Step('${step.replace(/'/g, "\\'")}')" ${isUsed || state.case2Solved ? 'disabled' : ''}
+                        class="px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-semibold transition-all ${isUsed
+                            ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-50 cursor-default'
+                            : 'bg-white border-amber-300 text-slate-800 hover:bg-amber-50 hover:border-amber-500 shadow-sm cursor-pointer'}">
+                        + ${step}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function addCase2Step(step) {
+            if (state.case2Solved || state.case2UserOrder.includes(step)) return;
+            state.case2UserOrder.push(step);
+            playTone(440 + state.case2UserOrder.length * 40, 0.08, 'sine');
+            renderCase2();
+        }
+
+        function removeCase2Step(index) {
+            if (state.case2Solved) return;
+            state.case2UserOrder.splice(index, 1);
+            renderCase2();
+        }
+
+        function resetCase2() {
+            if (state.case2Solved) return;
+            state.case2UserOrder = [];
+            document.getElementById('case2Feedback').classList.add('hidden');
+            renderCase2();
+        }
+
+        function checkCase2() {
+            const fb = document.getElementById('case2Feedback');
+            const card = document.getElementById('case2Card');
+            fb.classList.remove('hidden');
+
+            if (state.case2UserOrder.length < case2CorrectOrder.length) {
+                playErrorSound();
+                fb.className = 'text-sm font-semibold text-amber-700';
+                fb.textContent = '⚠️ Додай усі 5 кроків до алгоритму перед перевіркою.';
+                return;
+            }
+
+            const isCorrect = case2CorrectOrder.every((val, idx) => val === state.case2UserOrder[idx]);
+
+            if (isCorrect) {
+                if (!state.case2Solved) {
+                    state.case2Solved = true;
+                    updateGlobalProgress();
+                }
+                playSuccessSound();
+                renderCase2();
+                card.classList.remove('border-slate-200', 'bg-slate-50/70');
+                card.classList.add('border-emerald-400', 'bg-emerald-50/50');
+                fb.className = 'text-sm font-semibold text-emerald-700';
+                fb.textContent = '✅ Бездоганно! Формат PDF надійно збереже шрифти й оформлення буклету Максима на будь-якому комп’ютері.';
+                document.getElementById('case2ResetBtn').classList.add('hidden');
+                const checkBtn = document.getElementById('case2CheckBtn');
+                checkBtn.textContent = 'Алгоритм правильний ✓';
+                checkBtn.disabled = true;
+                checkBtn.className = 'bg-emerald-600 text-white font-semibold px-5 py-2.5 rounded-xl opacity-90 cursor-default';
+                showToast('Кейс 2 успішно виконано! +1 бал', '📄');
+            } else {
+                playErrorSound();
+                card.classList.add('animate-shake');
+                setTimeout(() => card.classList.remove('animate-shake'), 380);
+                fb.className = 'text-sm font-semibold text-rose-600';
+                fb.textContent = '❌ Порядок кроків порушено. Натисни на крок у ланцюжку, щоб прибрати його, або натисни «Скинути».';
+            }
+        }
+
+        /* =========================================================
+           9. РЕНДЕРИНГ І ЛОГІКА МОДУЛЯ 4 (Знайди помилку)
+           ========================================================= */
+        function renderModule4() {
+            const container = document.getElementById('m4Container');
+            container.innerHTML = '';
+
+            module4Data.forEach((item, idx) => {
+                const isSolved = !!state.m4Solved[item.id];
+                const card = document.createElement('div');
+                card.id = `m4-card-${item.id}`;
+                card.className = `rounded-2xl border-2 p-5 transition-all ${isSolved ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/30'}`;
+
+                const optionsHtml = item.options.map((opt, optIdx) => {
+                    let cls = 'bg-white border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 text-slate-800';
+                    if (isSolved) {
+                        if (optIdx === item.correctIndex) {
+                            cls = 'bg-emerald-600 border-emerald-600 text-white font-semibold shadow-sm';
+                        } else {
+                            cls = 'bg-white/60 border-slate-200 text-slate-400 opacity-60';
+                        }
+                    }
+                    return `
+                        <button onclick="answerModule4(${item.id}, ${optIdx}, this)" ${isSolved ? 'disabled' : ''}
+                            class="w-full text-left p-3.5 rounded-xl border-2 text-sm transition-all cursor-pointer disabled:cursor-default ${cls}">
+                            ${opt}
+                        </button>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-3 mb-4">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wide shrink-0 ${isSolved ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                            ${isSolved ? 'Виправлено ✓' : `Помилка #${idx + 1}`}
+                        </span>
+                        <p class="text-base font-bold ${isSolved ? 'line-through text-slate-400' : 'text-rose-900'}">
+                            ${item.wrongStatement}
+                        </p>
+                    </div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                        ${isSolved ? 'Правильне формулювання:' : 'Обери правильне виправлення:'}
+                    </div>
+                    <div class="space-y-2">
+                        ${optionsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function answerModule4(itemId, optIdx, btnEl) {
+            if (state.m4Solved[itemId]) return;
+            const item = module4Data.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (optIdx === item.correctIndex) {
+                state.m4Solved[itemId] = true;
+                playSuccessSound();
+                renderModule4();
+                updateGlobalProgress();
+                showToast('Помилку успішно виправлено! +1 бал', '🔍');
+            } else {
+                playErrorSound();
+                btnEl.classList.add('animate-shake', 'border-rose-500', 'bg-rose-100', 'text-rose-900');
+                setTimeout(() => btnEl.classList.remove('animate-shake'), 380);
+                showToast('Це твердження теж хибне. Спробуй інший варіант!', '❌');
+            }
+        }
+
+        /* =========================================================
+           10. ФІНАЛЬНИЙ ПІДСУМОК ТА СЕРТИФІКАТ
+           ========================================================= */
+        function renderFinalSummary() {
+            const s1 = Object.keys(state.m1Solved).length;
+            const s2 = Object.keys(state.m2Solved).length;
+            const s3 = (state.case1Solved ? 1 : 0) + (state.case2Solved ? 1 : 0);
+            const s4 = Object.keys(state.m4Solved).length;
+            const total = s1 + s2 + s3 + s4;
+
+            document.getElementById('finalScore').textContent = total;
+            document.getElementById('certScoreText').textContent = `${total} / 13`;
+            document.getElementById('resM1').textContent = `${s1} / 4`;
+            document.getElementById('resM2').textContent = `${s2} / 4`;
+            document.getElementById('resM3').textContent = `${s3} / 2`;
+            document.getElementById('resM4').textContent = `${s4} / 3`;
+
+            let rank = 'Початківець верстки';
+            let subtitle = 'Ти на правильному шляху! Повернися до незавершених модулів, щоб набрати максимум балів.';
+            if (total === 13) {
+                rank = '🥇 Майстер документів та шаблонів';
+                subtitle = 'Неймовірний результат! Ти блискуче впорався(лася) з усіма 4 модулями тренажера.';
+                playSuccessSound();
+            } else if (total >= 10) {
+                rank = '🥈 Впевнений редактор Word';
+                subtitle = 'Чудова робота! Залишилося зовсім трохи до ідеального результату.';
+            } else if (total >= 6) {
+                rank = '🥉 Дослідник текстового процесора';
+                subtitle = 'Гарний початок! Спробуй завершити всі практичні кейси та виправити помилки.';
+            }
+
+            document.getElementById('finalRank').textContent = rank;
+            document.getElementById('finalSubtitle').textContent = subtitle;
+
+            const today = new Date();
+            document.getElementById('certDate').textContent = today.toLocaleDateString('uk-UA');
+        }
+
+        function updateCertificateName() {
+            const val = document.getElementById('studentNameInput').value.trim();
+            document.getElementById('certName').textContent = val || 'Учень / Учениця 7 класу';
+        }
+
+        function restartAll() {
+            state = {
+                currentModule: 1,
+                m1Solved: {},
+                m2Solved: {},
+                case1Solved: false,
+                case2Solved: false,
+                case2UserOrder: [],
+                m4Solved: {}
+            };
+
+            // Скидання Кейсу 1
+            document.getElementById('optFirstPage').checked = false;
+            document.getElementById('optOddEven').checked = false;
+            document.getElementById('optShowText').checked = true;
+            updateCase1Preview();
+            const c1Card = document.getElementById('case1Card');
+            c1Card.className = 'rounded-3xl border-2 border-slate-200 bg-slate-50/70 p-5 sm:p-6 transition-all';
+            document.getElementById('case1Feedback').classList.add('hidden');
+            const c1Btn = document.getElementById('case1Btn');
+            c1Btn.disabled = false;
+            c1Btn.textContent = 'Перевірити налаштування';
+            c1Btn.className = 'ml-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow transition-all cursor-pointer';
+
+            // Скидання Кейсу 2
+            const c2Card = document.getElementById('case2Card');
+            c2Card.className = 'rounded-3xl border-2 border-slate-200 bg-slate-50/70 p-5 sm:p-6 transition-all';
+            document.getElementById('case2Feedback').classList.add('hidden');
+            document.getElementById('case2ResetBtn').classList.remove('hidden');
+            const c2Btn = document.getElementById('case2CheckBtn');
+            c2Btn.disabled = false;
+            c2Btn.textContent = 'Перевірити алгоритм';
+            c2Btn.className = 'bg-amber-500 hover:bg-amber-600 text-white font-semibold px-5 py-2.5 rounded-xl shadow transition-all cursor-pointer';
+
+            renderModule1();
+            renderModule2();
+            renderCase2();
+            renderModule4();
+            updateGlobalProgress();
+            switchModule(1);
+            showToast('Тренажер скинуто. Успіхів у новому проходженні!', '🔄');
+        }
+
+        // Запуск застосунку після завантаження сторінки
+        window.onload = function () {
+            renderModule1();
+            renderModule2();
+            updateCase1Preview();
+            renderCase2();
+            renderModule4();
+            updateGlobalProgress();
+            switchModule(1);
+        };
+    </script>
+</body>
+</html>
